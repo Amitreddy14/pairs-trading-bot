@@ -22,6 +22,18 @@ def yahoo_prices(first: str, second: str, market: str, start: date, end: date) -
     return download(first, second, market, start, end)
 
 
+def show_metrics(values: dict[str, str]) -> None:
+    """Rows of four, so that numbers are not cut off on a laptop screen."""
+    items = list(values.items())
+    for row in range(0, len(items), 4):
+        for column, (name, value) in zip(st.columns(4), items[row : row + 4], strict=True):
+            column.metric(name, value)
+
+
+def p_text(value: float) -> str:
+    return "<0.001" if value < 0.001 else f"{value:.3f}"
+
+
 st.set_page_config(page_title="Pairs Trading Bot", page_icon="⚖️", layout="wide")
 st.title("Pairs Trading Bot")
 st.write(
@@ -73,15 +85,22 @@ else:
         "**Not cointegrated at the 5% level.** Over this period there is no solid evidence that "
         "the gap closes, so treat the trades below as an experiment."
     )
-a, b, c, d = st.columns(4)
-a.metric("P-value", f"{test.p_value:.3f}", help="Below 0.05 passes, and so must the swapped test.")
-b.metric("P-value, stocks swapped", f"{test.reverse_p_value:.3f}")
-c.metric("Correlation of daily returns", f"{test.correlation:.2f}")
-d.metric("Half-life of a gap", f"{test.half_life:.0f} days")
+show_metrics(
+    {
+        "P-value": p_text(test.p_value),
+        "P-value, swapped": p_text(test.reverse_p_value),
+        "Correlation": f"{test.correlation:.2f}",
+        "Half-life (days)": f"{test.half_life:.0f}",
+    }
+)
+st.caption(
+    "The pair passes if both p-values are below 0.05. Swapped means the same test with the stocks "
+    "in the other order. Correlation is of daily returns. Half-life is how long half of a gap "
+    "takes to close."
+)
 
 st.subheader("Backtest")
-for column, (name, value) in zip(st.columns(8), analysis.summary().items(), strict=True):
-    column.metric(name, value)
+show_metrics(analysis.summary())
 st.info(
     f"**After the last close ({prices.index[-1]:%d %b %Y}):** "
     f"z-score {analysis.signals['z'].iloc[-1]:+.2f}. {analysis.latest}."

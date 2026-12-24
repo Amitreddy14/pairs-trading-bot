@@ -7,6 +7,8 @@ The bot tests HDFC Bank and ICICI Bank for cointegration with statsmodels, turns
 a z-score, enters beyond ±2 and exits at 0. It simulates trades on past prices and prints the
 latest signal. It does not send orders.
 
+**[Open the live app](https://pairs-trading-bot-9rgdlvy6vxsjemjqnlp5s9.streamlit.app/)**
+
 ![HDFC Bank and ICICI Bank: prices, z-score and strategy value](docs/pair.png)
 
 ## Result
