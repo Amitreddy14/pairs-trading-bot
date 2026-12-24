@@ -1,0 +1,45 @@
+[project]
+name = "pairs-trading-bot"
+version = "0.1.0"
+description = "Pairs trading on HDFC Bank and ICICI Bank: cointegration tests, z-score signals and an honest backtest."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.2",
+    "pandas>=2.2",
+    "plotly>=6.0",
+    "statsmodels>=0.14.5",
+    "streamlit>=1.50",
+    "yfinance>=1.0",
+]
+
+[project.scripts]
+pairs-trading = "pairs_trading.cli:main"
+
+[dependency-groups]
+dev = ["mypy", "pandas-stubs", "pytest", "pytest-cov", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pairs_trading"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["pairs_trading", "streamlit_app.py"]
+
+[[tool.mypy.overrides]]
+module = ["plotly.*", "statsmodels.*", "yfinance.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--cov=pairs_trading --cov-report=term-missing --cov-fail-under=90"
+testpaths = ["tests"]
